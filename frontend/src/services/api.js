@@ -60,11 +60,22 @@ export async function api(path, options = {}) {
 }
 
 export async function uploadMedia(file) {
-  const formData = new FormData();
-  formData.append('file', file);
-  const data = await api('/media/upload', {
-    method: 'POST',
-    body: formData
-  });
-  return data;
+  try {
+    const { uploadToFirebaseStorage } = await import('../firebase.js');
+    const downloadUrl = await uploadToFirebaseStorage(file, 'posts');
+    const isVideo = file.type?.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name);
+    return {
+      url: downloadUrl,
+      type: isVideo ? 'video' : 'image'
+    };
+  } catch (e) {
+    // Graceful fallback to backend media storage if Firebase storage rules or connection fails
+    const formData = new FormData();
+    formData.append('file', file);
+    const data = await api('/media/upload', {
+      method: 'POST',
+      body: formData
+    });
+    return data;
+  }
 }

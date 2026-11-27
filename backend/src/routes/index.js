@@ -56,6 +56,7 @@ const id = { id: z.string().regex(/^[a-f\d]{24}$/i) };
 // ----------------------------------------------------
 router.post('/auth/register', authLimiter, validate(shape(reg)), auth.registerUser);
 router.post('/auth/login', authLimiter, validate(shape(z.object({ email: z.string().email(), password: z.string().min(1), twoFactorCode: z.string().optional() }).strict())), auth.loginUser);
+router.post('/auth/firebase-login', authLimiter, auth.firebaseLoginHandler);
 router.post('/auth/refresh', authLimiter, auth.refresh);
 router.post('/auth/logout', auth.logoutUser);
 router.get('/auth/me', authenticate, auth.me);

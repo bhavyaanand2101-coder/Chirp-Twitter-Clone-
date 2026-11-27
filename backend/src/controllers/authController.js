@@ -1,6 +1,7 @@
 import {
   register,
   login,
+  firebaseLogin,
   rotate,
   logout,
   forgotPassword,
@@ -68,6 +69,11 @@ export const registerUser = asyncHandler(async (req, res) => {
 export const loginUser = asyncHandler(async (req, res) => {
   const result = await login(req.body.email, req.body.password, extractMeta(req));
   send(res, result, 'Signed in');
+});
+
+export const firebaseLoginHandler = asyncHandler(async (req, res) => {
+  const result = await firebaseLogin(req.body, extractMeta(req));
+  send(res, result, 'Signed in with Firebase');
 });
 
 export const refresh = asyncHandler(async (req, res) => {

@@ -89,6 +89,34 @@ export async function login(email, password, meta = {}) {
   return { user, ...(await issue(user, meta)) };
 }
 
+export async function firebaseLogin({ email, name, avatar, firebaseUid }, meta = {}) {
+  if (!email) throw new ApiError(400, 'Email is required from Firebase account');
+  let user = await User.findOne({ email: email.toLowerCase() });
+  if (!user) {
+    const rawName = name || email.split('@')[0] || 'Chirp User';
+    const baseUsername = (email.split('@')[0] || 'chirp').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 16);
+    let username = baseUsername.toLowerCase();
+    if (username.length < 3) username = `user_${username}`;
+    let counter = 1;
+    while (await User.exists({ username })) {
+      username = `${baseUsername}${counter++}`.slice(0, 24);
+    }
+    const randomPassword = crypto.randomBytes(32).toString('hex') + 'A1!';
+    user = await User.create({
+      name: rawName.slice(0, 80),
+      username,
+      email: email.toLowerCase(),
+      password: randomPassword,
+      avatar: avatar || '',
+      emailVerified: true
+    });
+  } else if (!user.isActive) {
+    throw new ApiError(403, 'Account has been deactivated');
+  }
+
+  return { user, ...(await issue(user, meta)) };
+}
+
 async function issue(user, meta = {}) {
   const accessToken = makeAccessToken(user);
   const refreshToken = makeRefreshToken(user);

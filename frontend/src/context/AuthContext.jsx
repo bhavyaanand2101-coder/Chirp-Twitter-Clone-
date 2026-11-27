@@ -31,6 +31,23 @@ export function AuthProvider({ children }) {
     return d.user;
   };
 
+  const loginWithGoogle = async () => {
+    const { signInWithGoogle } = await import('../firebase.js');
+    const fbUser = await signInWithGoogle();
+    const d = await api('/auth/firebase-login', {
+      method: 'POST',
+      body: {
+        email: fbUser.email,
+        name: fbUser.displayName,
+        avatar: fbUser.photoURL,
+        firebaseUid: fbUser.uid
+      }
+    });
+    setAccessToken(d.accessToken);
+    setUser(d.user);
+    return d.user;
+  };
+
   const logout = async () => {
     try {
       await api('/auth/logout', { method: 'POST' });
@@ -41,7 +58,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, ready, login, register, logout, setUser }}>
+    <AuthContext.Provider value={{ user, ready, login, register, loginWithGoogle, logout, setUser }}>
       {children}
     </AuthContext.Provider>
   );
