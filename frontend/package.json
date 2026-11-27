@@ -1,0 +1,1 @@
+{"name":"chirp-web","version":"1.0.0","type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build"},"dependencies":{"@vitejs/plugin-react":"^4.3.4","lucide-react":"^1.78.0","react":"^18.3.1","react-dom":"^18.3.1","react-router-dom":"^7.1.1","socket.io-client":"^4.8.4","vite":"^6.0.7"}}

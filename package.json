@@ -1,0 +1,8 @@
+{
+  "name": "chirp-college-social",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["backend", "frontend"],
+  "scripts": {"dev": "concurrently \"npm:dev:api\" \"npm:dev:web\"", "dev:api": "npm --workspace backend run dev", "dev:web": "npm --workspace frontend run dev", "build": "npm --workspace frontend run build", "test": "npm --workspace backend test"},
+  "devDependencies": {"concurrently": "^9.1.2"}
+}

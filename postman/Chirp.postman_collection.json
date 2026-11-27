@@ -1,0 +1,56 @@
+{
+  "info": {"name":"Chirp API","description":"Core positive and negative requests for the Chirp v1 API. Select the Chirp Local environment. Register and log in first; copy the accessToken response field into the environment. The refresh cookie is retained by Postman." ,"schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:5000/api/v1"},{"key":"accessToken","value":""},{"key":"username","value":"student_demo"},{"key":"postId","value":""},{"key":"replyId","value":""},{"key":"userId","value":""},{"key":"tag","value":"campus"}],
+  "auth":{"type":"bearer","bearer":[{"key":"token","value":"{{accessToken}}","type":"string"}]},
+  "item":[
+    {"name":"Authentication","item":[
+      {"name":"Register","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"name\":\"Demo Student\",\n  \"username\":\"student_demo\",\n  \"email\":\"student@example.edu\",\n  \"password\":\"Campus!2026\",\n  \"confirmPassword\":\"Campus!2026\"\n}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"exec":["pm.test('created or duplicate account',()=>pm.expect([201,409]).to.include(pm.response.code));","if(pm.response.code===201){pm.environment.set('accessToken',pm.response.json().data.accessToken);}"]}}]},
+      {"name":"Register duplicate (negative)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Demo Student\",\"username\":\"student_demo\",\"email\":\"student@example.edu\",\"password\":\"Campus!2026\",\"confirmPassword\":\"Campus!2026\"}"},"url":"{{baseUrl}}/auth/register"},"event":[{"listen":"test","script":{"exec":["pm.test('duplicate rejected',()=>pm.expect([409,422]).to.include(pm.response.code));"]}}]},
+      {"name":"Login","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"student@example.edu\",\"password\":\"Campus!2026\"}"},"url":"{{baseUrl}}/auth/login"},"event":[{"listen":"test","script":{"exec":["pm.test('login success',()=>pm.response.to.have.status(200));","pm.environment.set('accessToken',pm.response.json().data.accessToken);"]}}]},
+      {"name":"Login wrong password","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"student@example.edu\",\"password\":\"wrong-password\"}"},"url":"{{baseUrl}}/auth/login"},"event":[{"listen":"test","script":{"exec":["pm.test('unauthorized',()=>pm.response.to.have.status(401));"]}}]},
+      {"name":"Refresh session","request":{"method":"POST","url":"{{baseUrl}}/auth/refresh"},"event":[{"listen":"test","script":{"exec":["pm.test('refresh rotated',()=>pm.response.to.have.status(200));","pm.environment.set('accessToken',pm.response.json().data.accessToken);"]}}]},
+      {"name":"Current user","request":{"method":"GET","url":"{{baseUrl}}/auth/me"}},
+      {"name":"Protected without token (negative)","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/auth/me"},"event":[{"listen":"test","script":{"exec":["pm.test('unauthorized',()=>pm.response.to.have.status(401));"]}}]},
+      {"name":"Logout","request":{"method":"POST","url":"{{baseUrl}}/auth/logout"}}
+    ]},
+    {"name":"Posts and feed","item":[
+      {"name":"Create post","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"content\":\"Hello campus! #campus #coding\"}"},"url":"{{baseUrl}}/posts"},"event":[{"listen":"test","script":{"exec":["pm.test('created',()=>pm.response.to.have.status(201));","pm.environment.set('postId',pm.response.json().data.post._id);"]}}]},
+      {"name":"Create empty post (negative)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"content\":\"   \"}"},"url":"{{baseUrl}}/posts"},"event":[{"listen":"test","script":{"exec":["pm.test('invalid rejected',()=>pm.expect([400,422]).to.include(pm.response.code));"]}}]},
+      {"name":"Create over 280 characters (negative)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"content\":\"{{longContent}}\"}"},"url":"{{baseUrl}}/posts"},"description":"Set longContent to a string with 281 or more characters to exercise the limit."},
+      {"name":"Personalized feed","request":{"method":"GET","url":"{{baseUrl}}/feed?page=1&limit=10"}},
+      {"name":"Public explore feed","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/explore?page=1&limit=10"}},
+      {"name":"Read post","request":{"method":"GET","url":"{{baseUrl}}/posts/{{postId}}"}},
+      {"name":"Edit own post","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"content\":\"Updated thought #campus\"}"},"url":"{{baseUrl}}/posts/{{postId}}"}},
+      {"name":"Like post","request":{"method":"POST","url":"{{baseUrl}}/posts/{{postId}}/like"}},
+      {"name":"Unlike post","request":{"method":"DELETE","url":"{{baseUrl}}/posts/{{postId}}/like"}},
+      {"name":"Reply to post","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"content\":\"Well said!\"}"},"url":"{{baseUrl}}/posts/{{postId}}/replies"},"event":[{"listen":"test","script":{"exec":["pm.test('reply created',()=>pm.response.to.have.status(201));","pm.environment.set('replyId',pm.response.json().data.reply._id);"]}}]},
+      {"name":"List replies","request":{"method":"GET","url":"{{baseUrl}}/posts/{{postId}}/replies?page=1&limit=20"}},
+      {"name":"Edit own reply","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"content\":\"Updated reply\"}"},"url":"{{baseUrl}}/replies/{{replyId}}"}},
+      {"name":"Delete own reply","request":{"method":"DELETE","url":"{{baseUrl}}/replies/{{replyId}}"}},
+      {"name":"Invalid post identifier (negative)","request":{"method":"GET","url":"{{baseUrl}}/posts/not-an-object-id"},"event":[{"listen":"test","script":{"exec":["pm.test('invalid ID rejected',()=>pm.response.to.have.status(422));"]}}]},
+      {"name":"Invalid bearer token (negative)","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer not-a-valid-jwt"}],"url":"{{baseUrl}}/auth/me"},"event":[{"listen":"test","script":{"exec":["pm.test('invalid token rejected',()=>pm.response.to.have.status(401));"]}}]},
+      {"name":"Delete own post","request":{"method":"DELETE","url":"{{baseUrl}}/posts/{{postId}}"}}
+    ]},
+    {"name":"People and discovery","item":[
+      {"name":"Profile","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/users/{{username}}"}},
+      {"name":"Edit own profile","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"bio\":\"Learning, sharing, and saying hello.\"}"},"url":"{{baseUrl}}/users/me"}},
+      {"name":"User posts","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/users/{{username}}/posts?page=1&limit=20"}},
+      {"name":"Follow self (negative)","request":{"method":"POST","url":"{{baseUrl}}/users/{{currentUserId}}/follow"},"description":"Set currentUserId to the _id from /auth/me; expect 400."},
+      {"name":"Follow user","request":{"method":"POST","url":"{{baseUrl}}/users/{{userId}}/follow"}},
+      {"name":"Unfollow user","request":{"method":"DELETE","url":"{{baseUrl}}/users/{{userId}}/follow"}},
+      {"name":"Followers","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/users/{{username}}/followers"}},
+      {"name":"Following","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/users/{{username}}/following"}},
+      {"name":"Hashtag posts","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/hashtags/{{tag}}/posts?page=1&limit=20"}},
+      {"name":"Hashtag search","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/hashtags/search?q=camp"}},
+      {"name":"Trending (last 24 hours; max 5)","request":{"method":"GET","auth":{"type":"noauth"},"url":"{{baseUrl}}/hashtags/trending"},"event":[{"listen":"test","script":{"exec":["pm.test('at most five results',()=>pm.expect(pm.response.json().data.hashtags.length).to.be.at.most(5));"]}}]}
+    ]},
+    {"name":"Admin — run as an admin account","item":[
+      {"name":"Dashboard","request":{"method":"GET","url":"{{baseUrl}}/admin/dashboard"}},
+      {"name":"List users","request":{"method":"GET","url":"{{baseUrl}}/admin/users?page=1&limit=25"}},
+      {"name":"Set user active status","request":{"method":"PATCH","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"isActive\":false}"},"url":"{{baseUrl}}/admin/users/{{userId}}/status"}},
+      {"name":"Moderate post","request":{"method":"DELETE","url":"{{baseUrl}}/admin/posts/{{postId}}"}},
+      {"name":"Audit logs","request":{"method":"GET","url":"{{baseUrl}}/admin/audit-logs?page=1&limit=25"}},
+      {"name":"Ordinary user blocked (negative)","request":{"method":"GET","url":"{{baseUrl}}/admin/dashboard"},"description":"Run while authenticated as a user role; expect 403."}
+    ]}
+  ]
+}
