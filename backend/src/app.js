@@ -9,7 +9,12 @@ import routes from './routes/index.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 
 const isOriginAllowed = (origin, cb) => {
-  if (!origin || origin === env.clientUrl || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)) {
+  if (
+    !origin ||
+    origin === env.clientUrl ||
+    /^https:\/\/chrip-ce1f8\.(web\.app|firebaseapp\.com)$/.test(origin) ||
+    /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin)
+  ) {
     return cb(null, true);
   }
   return cb(new Error('Not allowed by CORS'));

@@ -5,11 +5,10 @@ services:
     plan: free
     buildCommand: npm install --prefix backend
     startCommand: node backend/src/server.js
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 5500
       - key: MONGODB_URI
         sync: false
       - key: JWT_ACCESS_SECRET
@@ -17,4 +16,4 @@ services:
       - key: JWT_REFRESH_SECRET
         generateValue: true
       - key: CLIENT_URL
-        sync: false
+        value: https://chrip-ce1f8.web.app
